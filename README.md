@@ -1,15 +1,36 @@
 # ComposeLearning
 
+**简体中文** · [English](README.en.md)
+
 用 Kotlin 和 Jetpack Compose 实现一组可以动手拆解的 Android 交互示例。从拖动一束光开始，逐步理解手势、状态、测量和绘制如何配合，再尝试仿真翻书、环形菜单、网格排序和上下拉刷新。
 
-[示例索引](#示例索引) · [运行项目](#运行项目) · [学习路线](#学习路线) · [掘金文章](https://juejin.cn/user/923245500710296/posts) · [MIT License](LICENSE)
+[效果预览](#效果预览) · [示例索引](#示例索引) · [运行项目](#运行项目) · [学习路线](#学习路线) · [掘金文章](https://juejin.cn/user/923245500710296/posts) · [MIT License](LICENSE)
 
 ## 效果预览
 
-| 仿真翻书 | 环形菜单 |
+这些示例来自我在[掘金「时光少年」](https://juejin.cn/user/923245500710296/posts)记录的 Compose 实践。每张动图下方都附有源码和对应原文。想先看一个完整的交互，可以从网格拖拽开始。想了解绘制过程，可以先对照手电筒和刮刮卡。
+
+| 仿真翻书 | 环形旋转菜单 |
 | :---: | :---: |
-| <img src="fire_157.gif" width="280" alt="从页面右侧拖动，书页沿曲线翻起"> | <img src="fire_161.gif" width="280" alt="拖动由七个彩色圆点组成的环形菜单"> |
-| [BookActivity.kt](app/src/main/java/com/example/compose/BookActivity.kt) | [CircleBox.kt](app/src/main/java/com/example/compose/CircleBox.kt) |
+| <img src="fire_157.gif" width="240" alt="仿真翻书"> | <img src="fire_161.gif" width="240" alt="环形旋转菜单"> |
+| [BookActivity.kt](app/src/main/java/com/example/compose/BookActivity.kt) · [Compose UI 绘制翻页效果实践](https://juejin.cn/post/7363499693118930984) | [CircleBox.kt](app/src/main/java/com/example/compose/CircleBox.kt) · [Compose 环形旋转菜单](https://juejin.cn/post/7359757993732472847) |
+
+| 长按拖拽排序 | 列表页头与页尾 |
+| :---: | :---: |
+| <img src="docs/previews/grid.gif" width="220" alt="长按拖拽排序"> | <img src="docs/previews/header-footer.gif" width="220" alt="列表页头与页尾"> |
+| [DragAndDropActivity.kt](app/src/main/java/com/example/compose/DragAndDropActivity.kt) · [Compose 宫格拖拽效果实现](https://juejin.cn/post/7371373024241762323) | [SwipeRefreshActivity.kt](app/src/main/java/com/example/compose/SwipeRefreshActivity.kt) · [Compose 为列表添加 Header 和 Footer](https://juejin.cn/post/7393304744696070153) |
+
+| 手电筒遮罩 | 刮刮卡 |
+| :---: | :---: |
+| <img src="docs/previews/spotlight.gif" width="180" alt="手电筒遮罩"> | <img src="docs/previews/scratch.gif" width="180" alt="刮刮卡"> |
+| [MainActivity.kt](app/src/main/java/com/example/compose/MainActivity.kt) · [Android Jetpack Compose 开发体验](https://juejin.cn/post/7356437111601758218) | [GuaguaCardActivity.kt](app/src/main/java/com/example/compose/GuaguaCardActivity.kt) · [Android Jetpack Compose 开发体验](https://juejin.cn/post/7356437111601758218) |
+
+| 标签与分页联动 | 布局位移动画 |
+| :---: | :---: |
+| <img src="docs/previews/tabs.gif" width="165" alt="标签与分页联动"> | <img src="docs/previews/offset.gif" width="165" alt="布局位移动画"> |
+| [TabActivity.kt](app/src/main/java/com/example/compose/TabActivity.kt) · [Android Jetpack Compose 开发体验](https://juejin.cn/post/7356437111601758218) | [AnimationActivity.kt](app/src/main/java/com/example/compose/AnimationActivity.kt) · [Android Jetpack Compose 开发体验](https://juejin.cn/post/7356437111601758218) |
+
+动图来自作者的演示记录。列表原文展示了不同数据量下的滚动效果，仓库里的 `SwipeRefreshActivity` 当前使用 `0..5` 共六项。要复现长列表，可把范围改为 `0..24`，再比较列表滚到边界前后页头和页尾的位移。
 
 ## 示例索引
 
@@ -92,6 +113,14 @@ adb shell am start -n com.example.compose/.MainActivity
 在 [MainActivity](app/src/main/java/com/example/compose/MainActivity.kt) 中搜索 `pointerOffset`。布局完成时它指向画面中心，按下时更新为触点，拖动时累加位移。最后，`Brush.radialGradient` 用它决定透明区域的中心。
 
 **动手试试**　把渐变半径从 `120.dp` 改为 `60.dp`，再比较只按下和连续拖动时的效果。
+
+**和刮刮卡对照**　手电筒只需记住当前触点，手指移开后，原来的区域会重新变暗。[刮刮卡](app/src/main/java/com/example/compose/GuaguaCardActivity.kt) 则用 `Path` 保留画过的轨迹。沿着 `ScrapeLayer.draw` 找到 `saveLayer` 和 `BlendMode.Clear`，观察遮罩层如何被擦除，底下的图片仍然保留。
+
+### 分清页面选择和动画位置
+
+在 [TabActivity](app/src/main/java/com/example/compose/TabActivity.kt) 中，先点击一个相隔较远的标签，再用手指滑回上一页。观察 `animateScrollToPage`、`currentPage` 和 `isScrollInProgress` 在两种操作下的变化，理解标签选中态为何需要跟随分页状态。
+
+[AnimationActivity](app/src/main/java/com/example/compose/AnimationActivity.kt) 把同一问题缩小到一个方块。点击后，目标位置立即改变，`animateIntOffsetAsState` 逐帧给出中间位置。对比 `isLookingAhead` 的两个分支，看看布局预测和实际放置各用哪个值。
 
 ### 再看自定义布局如何安排子项
 
